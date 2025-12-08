@@ -1,8 +1,10 @@
 package com.boom.blog.mappers;
 
 import com.boom.blog.domain.CreatePostRequest;
+import com.boom.blog.domain.UpdatePostRequest;
 import com.boom.blog.domain.dtos.CreatePostRequestDto;
 import com.boom.blog.domain.dtos.PostDto;
+import com.boom.blog.domain.dtos.UpdatePostRequestDto;
 import com.boom.blog.domain.entities.Post;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -17,4 +19,6 @@ public interface PostMapper {
     PostDto toDto(Post post);
 
     CreatePostRequest toCreatePostRequest(CreatePostRequestDto dto);
+
+    UpdatePostRequest toUpdatePostRequest(UpdatePostRequestDto dto);
 }
