@@ -68,4 +68,22 @@ public class PostController {
 
         return ResponseEntity.ok(updatedPostDto);
     }
+
+    @GetMapping(path = "/{id}")
+    public ResponseEntity<PostDto> getPost(
+            @PathVariable UUID id
+    ){
+        Post post = postService.getPost(id);
+        PostDto postDto = postMapper.toDto(post);
+
+        return ResponseEntity.ok(postDto);
+    }
+
+    @DeleteMapping(path = "/{id}")
+    public ResponseEntity<Void> deletePost(
+            @PathVariable UUID id
+    ){
+        postService.deletePost(id);
+        return ResponseEntity.noContent().build();
+    }
 }
