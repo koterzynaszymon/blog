@@ -41,6 +41,14 @@ public class CategoryController {
             HttpStatus.CREATED);
     }
 
+    @PutMapping(path = "/{id}")
+    public ResponseEntity<CategoryDto> updateCategory(
+            @PathVariable UUID id,
+            @Valid @RequestBody CreateCategoryRequest updateCategoryRequest) {
+        Category updatedCategory = categoryService.updateCategory(id, updateCategoryRequest.getName());
+        return ResponseEntity.ok(categoryMapper.toDto(updatedCategory));
+    }
+
     @DeleteMapping(path = "/{id}")
     public ResponseEntity<Void> deleteCategory(@PathVariable UUID id) {
         categoryService.deleteCategory(id);

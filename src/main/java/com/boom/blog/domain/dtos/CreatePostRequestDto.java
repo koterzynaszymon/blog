@@ -32,7 +32,7 @@ public class CreatePostRequestDto {
 
     @Builder.Default
     @Size(max = 10, message = "Maximum {max} tags allowed")
-    private Set<UUID> tagId = new HashSet<>();
+    private Set<UUID> tagIds = new HashSet<>();
 
     @NotNull(message = "Status is required")
     private PostStatus status;

@@ -9,6 +9,7 @@ import java.util.UUID;
 public interface CategoryService {
     List<Category> listCategories();
     Category createCategory(Category category);
+    Category updateCategory(UUID id, String newName);
     void deleteCategory(UUID id);
     Category getCategoryById(UUID id);
 }

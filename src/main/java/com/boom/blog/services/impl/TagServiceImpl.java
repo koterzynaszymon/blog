@@ -50,6 +50,15 @@ public class TagServiceImpl implements TagService {
         });
     }
 
+    @Transactional
+    @Override
+    public Tag updateTag(UUID id, String newName) {
+        Tag tag = tagRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("No tag with id " + id));
+        tag.setName(newName);
+        return tagRepository.save(tag);
+    }
+
     @Override
     public Tag getTagById(UUID id) {
         return tagRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("No tag with id " + id));

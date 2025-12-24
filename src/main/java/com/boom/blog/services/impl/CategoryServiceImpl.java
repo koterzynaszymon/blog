@@ -33,6 +33,20 @@ public class CategoryServiceImpl implements CategoryService {
     }
 
     @Override
+    @Transactional
+    public Category updateCategory(UUID id, String newName) {
+        Category category = categoryRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Category not found with id " + id));
+        
+        if(categoryRepository.existsByNameIgnoreCase(newName) && !category.getName().equalsIgnoreCase(newName)){
+            throw new IllegalArgumentException("Category with name " + newName + " already exists");
+        }
+        
+        category.setName(newName);
+        return categoryRepository.save(category);
+    }
+
+    @Override
     public void deleteCategory(UUID id) {
        Optional<Category> category = categoryRepository.findById(id);
        if(category.isPresent()){

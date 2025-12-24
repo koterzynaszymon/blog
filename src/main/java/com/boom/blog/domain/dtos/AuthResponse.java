@@ -12,4 +12,8 @@ import lombok.NoArgsConstructor;
 public class AuthResponse {
     private String token;
     private long expiresIn;
+    private java.util.UUID id;
+    private String name;
+    private String email;
+    private String role;
 }
