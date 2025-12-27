@@ -93,9 +93,14 @@ public class PostServiceImpl implements PostService {
 
     @Override
     @Transactional
-    public Post updatePost(UUID id, UpdatePostRequest updatePostRequest) {
+    public Post updatePost(UUID id, UpdatePostRequest updatePostRequest, UUID userId) {
         Post existingPost = postRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Post doesn't exist with id: " + id));
+
+        // Verify ownership - only the author can edit their post
+        if (!existingPost.getAuthor().getId().equals(userId)) {
+            throw new IllegalStateException("You can only edit your own posts");
+        }
 
         existingPost.setTitle(updatePostRequest.getTitle());
         existingPost.setContent(updatePostRequest.getContent());
@@ -120,8 +125,12 @@ public class PostServiceImpl implements PostService {
     }
 
     @Override
-    public void deletePost(UUID id) {
+    public void deletePost(UUID id, UUID userId, boolean isAdmin) {
         Post post = getPost(id);
+        // Admin can delete any post, users can only delete their own posts
+        if (!isAdmin && !post.getAuthor().getId().equals(userId)) {
+            throw new IllegalStateException("You can only delete your own posts");
+        }
         postRepository.delete(post);
     }
 

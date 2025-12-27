@@ -60,10 +60,11 @@ public class PostController {
     @PutMapping(path = "/{id}")
     public ResponseEntity<PostDto> updatePost(
             @PathVariable UUID id,
-            @Valid @RequestBody UpdatePostRequestDto updatePostRequestDto
+            @Valid @RequestBody UpdatePostRequestDto updatePostRequestDto,
+            @RequestAttribute UUID userId
             ){
         UpdatePostRequest updatePostRequest = postMapper.toUpdatePostRequest(updatePostRequestDto);
-        Post updatedPost =postService.updatePost(id, updatePostRequest);
+        Post updatedPost = postService.updatePost(id, updatePostRequest, userId);
         PostDto updatedPostDto = postMapper.toDto(updatedPost);
 
         return ResponseEntity.ok(updatedPostDto);
@@ -81,9 +82,12 @@ public class PostController {
 
     @DeleteMapping(path = "/{id}")
     public ResponseEntity<Void> deletePost(
-            @PathVariable UUID id
+            @PathVariable UUID id,
+            @RequestAttribute UUID userId,
+            @RequestAttribute String userRole
     ){
-        postService.deletePost(id);
+        boolean isAdmin = "ADMIN".equals(userRole);
+        postService.deletePost(id, userId, isAdmin);
         return ResponseEntity.noContent().build();
     }
 }

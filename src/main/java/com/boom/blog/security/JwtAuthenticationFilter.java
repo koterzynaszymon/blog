@@ -40,6 +40,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
             if (userDetails instanceof BlogUserDetails) {
                 request.setAttribute("userId", ((BlogUserDetails) userDetails).getId());
+                request.setAttribute("userRole", ((BlogUserDetails) userDetails).getUser().getRole().name());
             }
         } catch (Exception ex) {
             // Don't authenticate user

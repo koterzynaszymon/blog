@@ -19,4 +19,11 @@ public class UserServiceImpl implements UserService {
         return userRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("User not found with id: " + id));
     }
+
+    @Override
+    public User updateUser(UUID id, String name) {
+        User user = getUserById(id);
+        user.setName(name);
+        return userRepository.save(user);
+    }
 }
