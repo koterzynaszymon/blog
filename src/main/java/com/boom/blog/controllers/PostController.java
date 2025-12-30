@@ -4,6 +4,7 @@ import com.boom.blog.domain.CreatePostRequest;
 import com.boom.blog.domain.UpdatePostRequest;
 import com.boom.blog.domain.dtos.CreatePostRequestDto;
 import com.boom.blog.domain.dtos.PostDto;
+import com.boom.blog.domain.dtos.PostsPageDto;
 import com.boom.blog.domain.dtos.UpdatePostRequestDto;
 import com.boom.blog.domain.entities.Post;
 import com.boom.blog.domain.entities.User;
@@ -12,6 +13,10 @@ import com.boom.blog.services.PostService;
 import com.boom.blog.services.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -29,12 +34,26 @@ public class PostController {
 
 
     @GetMapping
-    public ResponseEntity<List<PostDto>> getAllPosts(
+    public ResponseEntity<PostsPageDto> getAllPosts(
             @RequestParam(required = false) UUID categoryId,
-            @RequestParam(required = false) UUID tagId) {
-        List<Post> posts = postService.getAllPosts(categoryId, tagId);
-        List<PostDto> postDtos = posts.stream().map(postMapper::toDto).toList();
-        return ResponseEntity.ok(postDtos);
+            @RequestParam(required = false) UUID tagId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
+        Page<Post> postsPage = postService.getAllPosts(categoryId, tagId, pageable);
+        List<PostDto> postDtos = postsPage.getContent().stream().map(postMapper::toDto).toList();
+        
+        PostsPageDto response = PostsPageDto.builder()
+                .content(postDtos)
+                .page(postsPage.getNumber())
+                .size(postsPage.getSize())
+                .totalElements(postsPage.getTotalElements())
+                .totalPages(postsPage.getTotalPages())
+                .last(postsPage.isLast())
+                .first(postsPage.isFirst())
+                .build();
+        
+        return ResponseEntity.ok(response);
     }
 
 

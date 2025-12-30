@@ -13,6 +13,8 @@ import com.boom.blog.services.PostService;
 import com.boom.blog.services.TagService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,21 +40,23 @@ public class PostServiceImpl implements PostService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<Post> getAllPosts(UUID categoryId, UUID tagId) {
+    public Page<Post> getAllPosts(UUID categoryId, UUID tagId, Pageable pageable) {
         if(categoryId != null && tagId != null){
             Category category = categoryService.getCategoryById(categoryId);
             Tag tag = tagService.getTagById(tagId);
             return postRepository.findAllByStatusAndCategoryAndTagsContaining(
                     PostStatus.PUBLISHED,
                     category,
-                    tag
+                    tag,
+                    pageable
             );
         }
         if(categoryId != null){
             Category category = categoryService.getCategoryById(categoryId);
             return postRepository.findAllByStatusAndCategory(
                     PostStatus.PUBLISHED,
-                    category
+                    category,
+                    pageable
             );
         }
 
@@ -60,11 +64,12 @@ public class PostServiceImpl implements PostService {
             Tag tag = tagService.getTagById(tagId);
             return postRepository.findAllByStatusAndTagsContaining(
                     PostStatus.PUBLISHED,
-                    tag
+                    tag,
+                    pageable
             );
         }
 
-    return postRepository.findAllByStatus(PostStatus.PUBLISHED);
+        return postRepository.findAllByStatus(PostStatus.PUBLISHED, pageable);
     }
 
     @Override

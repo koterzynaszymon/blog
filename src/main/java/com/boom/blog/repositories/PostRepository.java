@@ -5,7 +5,8 @@ import com.boom.blog.domain.entities.Category;
 import com.boom.blog.domain.entities.Post;
 import com.boom.blog.domain.entities.Tag;
 import com.boom.blog.domain.entities.User;
-import com.boom.blog.services.PostService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -19,4 +20,10 @@ public interface PostRepository extends JpaRepository<Post, UUID> {
     List<Post> findAllByStatusAndTagsContaining(PostStatus postStatus, Tag tag);
     List<Post> findAllByStatus(PostStatus postStatus);
     List<Post> findAllByAuthorAndStatus(User author, PostStatus status);
+
+    // Pageable methods
+    Page<Post> findAllByStatusAndCategoryAndTagsContaining(PostStatus status, Category category, Tag tag, Pageable pageable);
+    Page<Post> findAllByStatusAndCategory(PostStatus status, Category category, Pageable pageable);
+    Page<Post> findAllByStatusAndTagsContaining(PostStatus postStatus, Tag tag, Pageable pageable);
+    Page<Post> findAllByStatus(PostStatus postStatus, Pageable pageable);
 }
