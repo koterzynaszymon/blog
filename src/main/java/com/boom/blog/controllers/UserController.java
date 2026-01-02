@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -41,5 +42,45 @@ public class UserController {
                 .role(updatedUser.getRole().name())
                 .build();
         return ResponseEntity.ok(userDto);
+    }
+
+    // Admin endpoints
+    @GetMapping
+    public ResponseEntity<List<UserDto>> getAllUsers(@RequestParam(required = false) String search) {
+        List<User> users;
+        if (search != null && !search.trim().isEmpty()) {
+            users = userService.searchUsers(search);
+        } else {
+            users = userService.getAllUsers();
+        }
+        List<UserDto> userDtos = users.stream()
+                .map(user -> UserDto.builder()
+                        .id(user.getId())
+                        .name(user.getName())
+                        .email(user.getEmail())
+                        .role(user.getRole().name())
+                        .build())
+                .toList();
+        return ResponseEntity.ok(userDtos);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<UserDto> updateUser(
+            @PathVariable UUID id,
+            @Valid @RequestBody UpdateUserRequest updateUserRequest) {
+        User updatedUser = userService.updateUser(id, updateUserRequest.getName());
+        UserDto userDto = UserDto.builder()
+                .id(updatedUser.getId())
+                .name(updatedUser.getName())
+                .email(updatedUser.getEmail())
+                .role(updatedUser.getRole().name())
+                .build();
+        return ResponseEntity.ok(userDto);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteUser(@PathVariable UUID id) {
+        userService.deleteUser(id);
+        return ResponseEntity.noContent().build();
     }
 }
