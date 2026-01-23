@@ -28,6 +28,10 @@ public interface FollowRepository extends JpaRepository<Follow, UUID> {
     
     void deleteByFollowerAndFollowing(User follower, User following);
     
+    void deleteAllByFollower(User follower);
+    
+    void deleteAllByFollowing(User following);
+    
     @Query("SELECT f.following FROM Follow f WHERE f.follower = :user")
     List<User> findFollowingByUser(@Param("user") User user);
     

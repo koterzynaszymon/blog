@@ -1,11 +1,15 @@
 package com.boom.blog.services.impl;
 
 import com.boom.blog.domain.entities.User;
+import com.boom.blog.repositories.CommentRepository;
+import com.boom.blog.repositories.FollowRepository;
+import com.boom.blog.repositories.LikeRepository;
 import com.boom.blog.repositories.UserRepository;
 import com.boom.blog.services.UserService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
@@ -14,6 +18,9 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
+    private final CommentRepository commentRepository;
+    private final FollowRepository followRepository;
+    private final LikeRepository likeRepository;
 
     @Override
     public User getUserById(UUID id) {
@@ -42,8 +49,22 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public void deleteUser(UUID id) {
         User user = getUserById(id);
+        
+        // Delete all comments made by this user (on other users' posts)
+        commentRepository.deleteAllByAuthor(user);
+        
+        // Delete all likes made by this user
+        likeRepository.deleteAllByUser(user);
+        
+        // Delete all follow relationships (both as follower and following)
+        followRepository.deleteAllByFollower(user);
+        followRepository.deleteAllByFollowing(user);
+        
+        // Delete the user (this will cascade delete their posts, 
+        // and posts will cascade delete their comments and likes)
         userRepository.delete(user);
     }
 }

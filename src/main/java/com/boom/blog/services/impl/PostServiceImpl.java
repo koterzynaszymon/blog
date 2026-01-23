@@ -7,6 +7,7 @@ import com.boom.blog.domain.entities.Category;
 import com.boom.blog.domain.entities.Post;
 import com.boom.blog.domain.entities.Tag;
 import com.boom.blog.domain.entities.User;
+import com.boom.blog.repositories.LikeRepository;
 import com.boom.blog.repositories.PostRepository;
 import com.boom.blog.services.CategoryService;
 import com.boom.blog.services.PostService;
@@ -30,6 +31,7 @@ public class PostServiceImpl implements PostService {
     private final PostRepository postRepository;
     private final CategoryService categoryService;
     private final TagService tagService;
+    private final LikeRepository likeRepository;
 
     private static final int WORDS_PER_MINUTE = 150;
 
@@ -130,12 +132,15 @@ public class PostServiceImpl implements PostService {
     }
 
     @Override
+    @Transactional
     public void deletePost(UUID id, UUID userId, boolean isAdmin) {
         Post post = getPost(id);
         // Admin can delete any post, users can only delete their own posts
         if (!isAdmin && !post.getAuthor().getId().equals(userId)) {
             throw new IllegalStateException("You can only delete your own posts");
         }
+        // Delete likes first since we removed cascade
+        likeRepository.deleteAllByPostId(id);
         postRepository.delete(post);
     }
 
