@@ -61,7 +61,8 @@ const PostPage: React.FC<PostPageProps> = ({
 
   // Reading progress tracker
   const handleScroll = useCallback(() => {
-    const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const totalHeight =
+      document.documentElement.scrollHeight - window.innerHeight;
     const progress = (window.scrollY / totalHeight) * 100;
     setReadingProgress(Math.min(100, Math.max(0, progress)));
   }, []);
@@ -167,10 +168,10 @@ const PostPage: React.FC<PostPageProps> = ({
       const updatedComment = await apiService.updateComment(
         id,
         commentId,
-        editingContent.trim()
+        editingContent.trim(),
       );
       setComments(
-        comments.map((c) => (c.id === commentId ? updatedComment : c))
+        comments.map((c) => (c.id === commentId ? updatedComment : c)),
       );
       setEditingCommentId(null);
       setEditingContent("");
@@ -307,281 +308,297 @@ const PostPage: React.FC<PostPageProps> = ({
         <Card className="w-full">
           <CardHeader className="flex flex-col items-start gap-3">
             <div className="flex justify-between w-full">
-            <Button
-              as={Link}
-              to="/"
-              variant="flat"
-              startContent={<ArrowLeft size={16} />}
-              size="sm"
-            >
-              Back to Posts
-            </Button>
-            <div className="flex gap-2">
-              {isAuthenticated && currentUserId === post.author?.id && (
-                <Button
-                  as={Link}
-                  to={`/posts/${post.id}/edit`}
-                  color="primary"
-                  variant="flat"
-                  startContent={<Edit size={16} />}
-                  size="sm"
-                >
-                  Edit
-                </Button>
-              )}
-              {isAuthenticated &&
-                (userRole === "ADMIN" || currentUserId === post.author?.id) && (
-                  <Button
-                    color="danger"
-                    variant="flat"
-                    startContent={<Trash size={16} />}
-                    onClick={handleDelete}
-                    isLoading={isDeleting}
-                    size="sm"
-                  >
-                    Delete
-                  </Button>
-                )}
               <Button
+                as={Link}
+                to="/"
                 variant="flat"
-                startContent={<Share size={16} />}
-                onClick={handleShare}
+                startContent={<ArrowLeft size={16} />}
                 size="sm"
               >
-                Share
+                Back to Posts
               </Button>
+              <div className="flex gap-2">
+                {isAuthenticated && currentUserId === post.author?.id && (
+                  <Button
+                    as={Link}
+                    to={`/posts/${post.id}/edit`}
+                    color="primary"
+                    variant="flat"
+                    startContent={<Edit size={16} />}
+                    size="sm"
+                  >
+                    Edit
+                  </Button>
+                )}
+                {isAuthenticated &&
+                  (userRole === "ADMIN" ||
+                    currentUserId === post.author?.id) && (
+                    <Button
+                      color="danger"
+                      variant="flat"
+                      startContent={<Trash size={16} />}
+                      onClick={handleDelete}
+                      isLoading={isDeleting}
+                      size="sm"
+                    >
+                      Delete
+                    </Button>
+                  )}
+                <Button
+                  variant="flat"
+                  startContent={<Share size={16} />}
+                  onClick={handleShare}
+                  size="sm"
+                >
+                  Share
+                </Button>
+              </div>
             </div>
-          </div>
-          <h1 className="text-3xl font-bold">{post.title}</h1>
-          <div className="flex items-center gap-4">
+            <h1 className="text-3xl font-bold">{post.title}</h1>
+            <div className="flex items-center gap-4">
+              <div
+                className="flex items-center gap-2 cursor-pointer hover:opacity-80"
+                onClick={() =>
+                  post.author?.id && navigate(`/user/${post.author.id}`)
+                }
+              >
+                <Avatar name={post.author?.name} size="sm" />
+                <span className="text-default-600 hover:text-primary">
+                  {post.author?.name}
+                </span>
+                {post.author?.followersCount !== undefined && (
+                  <span className="flex items-center gap-1 text-small text-default-400">
+                    <Users size={14} />
+                    {post.author.followersCount} followers
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-2 text-default-500">
+                <Calendar size={16} />
+                <span>{formatDate(post.createdAt)}</span>
+              </div>
+              <div className="flex items-center gap-2 text-default-500">
+                <Clock size={16} />
+                <span>{post.readingTime} min read</span>
+              </div>
+            </div>
+          </CardHeader>
+
+          <Divider />
+
+          <CardBody>
             <div
-              className="flex items-center gap-2 cursor-pointer hover:opacity-80"
-              onClick={() =>
-                post.author?.id && navigate(`/user/${post.author.id}`)
-              }
-            >
-              <Avatar name={post.author?.name} size="sm" />
-              <span className="text-default-600 hover:text-primary">
-                {post.author?.name}
-              </span>
-              {post.author?.followersCount !== undefined && (
-                <span className="flex items-center gap-1 text-small text-default-400">
-                  <Users size={14} />
-                  {post.author.followersCount} followers
+              className="prose max-w-none"
+              dangerouslySetInnerHTML={createSanitizedHTML(post.content)}
+            />
+          </CardBody>
+
+          <CardFooter className="flex flex-col items-start gap-4">
+            <Divider />
+
+            {/* Like Button */}
+            <div className="flex items-center gap-4 w-full">
+              <Button
+                variant={likeStatus?.isLiked ? "solid" : "flat"}
+                color={likeStatus?.isLiked ? "danger" : "default"}
+                startContent={
+                  <Heart
+                    size={18}
+                    fill={likeStatus?.isLiked ? "currentColor" : "none"}
+                    className={likeStatus?.isLiked ? "text-white" : ""}
+                  />
+                }
+                onClick={handleToggleLike}
+                isLoading={isLiking}
+                isDisabled={!isAuthenticated}
+                aria-label={
+                  likeStatus?.isLiked ? "Unlike this post" : "Like this post"
+                }
+              >
+                {likeStatus?.likesCount ?? 0}{" "}
+                {(likeStatus?.likesCount ?? 0) === 1 ? "Like" : "Likes"}
+              </Button>
+              {!isAuthenticated && (
+                <span className="text-small text-default-400">
+                  <Link to="/login" className="text-primary hover:underline">
+                    Sign in
+                  </Link>{" "}
+                  to like this post
                 </span>
               )}
             </div>
-            <div className="flex items-center gap-2 text-default-500">
-              <Calendar size={16} />
-              <span>{formatDate(post.createdAt)}</span>
-            </div>
-            <div className="flex items-center gap-2 text-default-500">
-              <Clock size={16} />
-              <span>{post.readingTime} min read</span>
-            </div>
-          </div>
-        </CardHeader>
 
-        <Divider />
-
-        <CardBody>
-          <div
-            className="prose max-w-none"
-            dangerouslySetInnerHTML={createSanitizedHTML(post.content)}
-          />
-        </CardBody>
-
-        <CardFooter className="flex flex-col items-start gap-4">
-          <Divider />
-          
-          {/* Like Button */}
-          <div className="flex items-center gap-4 w-full">
-            <Button
-              variant={likeStatus?.isLiked ? "solid" : "flat"}
-              color={likeStatus?.isLiked ? "danger" : "default"}
-              startContent={
-                <Heart 
-                  size={18} 
-                  fill={likeStatus?.isLiked ? "currentColor" : "none"}
-                  className={likeStatus?.isLiked ? "text-white" : ""}
-                />
-              }
-              onClick={handleToggleLike}
-              isLoading={isLiking}
-              isDisabled={!isAuthenticated}
-              aria-label={likeStatus?.isLiked ? "Unlike this post" : "Like this post"}
-            >
-              {likeStatus?.likesCount ?? 0} {(likeStatus?.likesCount ?? 0) === 1 ? "Like" : "Likes"}
-            </Button>
-            {!isAuthenticated && (
-              <span className="text-small text-default-400">
-                <Link to="/login" className="text-primary hover:underline">Sign in</Link> to like this post
-              </span>
-            )}
-          </div>
-          
-          <div className="flex flex-wrap gap-2">
-            <Chip color="primary" variant="flat">
-              {post.category.name}
-            </Chip>
-            {post.tags.map((tag) => (
-              <Chip
-                key={tag.id}
-                variant="flat"
-                startContent={<Tag size={14} />}
-              >
-                {tag.name}
+            <div className="flex flex-wrap gap-2">
+              <Chip color="primary" variant="flat">
+                {post.category.name}
               </Chip>
-            ))}
-          </div>
-        </CardFooter>
-      </Card>
-
-      {/* Comments Section */}
-      <Card className="w-full mt-6">
-        <CardHeader className="flex gap-3">
-          <MessageCircle size={24} />
-          <h2 className="text-xl font-bold">Comments ({comments.length})</h2>
-        </CardHeader>
-
-        <CardBody className="space-y-6">
-          {/* New Comment Form */}
-          {isAuthenticated ? (
-            <div className="flex gap-3">
-              <Avatar name={currentUserId ? "You" : undefined} size="sm" />
-              <div className="flex-1 space-y-2">
-                <label htmlFor="new-comment" className="sr-only">Write a comment</label>
-                <Textarea
-                  id="new-comment"
-                  aria-label="Write a comment"
-                  placeholder="Write a comment..."
-                  value={newComment}
-                  onChange={(e) => setNewComment(e.target.value)}
-                  minRows={2}
-                />
-                <div className="flex justify-end">
-                  <Button
-                    color="primary"
-                    size="sm"
-                    startContent={<Send size={16} />}
-                    onClick={handleSubmitComment}
-                    isLoading={isSubmittingComment}
-                    isDisabled={!newComment.trim()}
-                  >
-                    Post Comment
-                  </Button>
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="text-center py-4 text-default-500">
-              <Link to="/login" className="text-primary hover:underline">
-                Log in
-              </Link>{" "}
-              to leave a comment
-            </div>
-          )}
-
-          <Divider />
-
-          {/* Comments List */}
-          {commentsLoading ? (
-            <div className="space-y-4">
-              {[...Array(3)].map((_, i) => (
-                <div key={i} className="animate-pulse flex gap-3">
-                  <div className="w-8 h-8 bg-default-200 rounded-full"></div>
-                  <div className="flex-1 space-y-2">
-                    <div className="h-4 bg-default-200 rounded w-1/4"></div>
-                    <div className="h-4 bg-default-200 rounded w-full"></div>
-                  </div>
-                </div>
+              {post.tags.map((tag) => (
+                <Chip
+                  key={tag.id}
+                  variant="flat"
+                  startContent={<Tag size={14} />}
+                >
+                  {tag.name}
+                </Chip>
               ))}
             </div>
-          ) : comments.length === 0 ? (
-            <div className="text-center py-8 text-default-500">
-              No comments yet. Be the first to comment!
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {comments.map((comment) => (
-                <div key={comment.id} className="flex gap-3">
-                  <Avatar name={comment.author.name} size="sm" />
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2">
-                      <span className="font-semibold">
-                        {comment.author.name}
-                      </span>
-                      <span className="text-small text-default-400">
-                        {formatDate(comment.createdAt)}
-                      </span>
-                    </div>
+          </CardFooter>
+        </Card>
 
-                    {editingCommentId === comment.id ? (
-                      <div className="mt-2 space-y-2">
-                        <label htmlFor={`edit-comment-${comment.id}`} className="sr-only">Edit your comment</label>
-                        <Textarea
-                          id={`edit-comment-${comment.id}`}
-                          aria-label="Edit your comment"
-                          value={editingContent}
-                          onChange={(e) => setEditingContent(e.target.value)}
-                          minRows={2}
-                        />
-                        <div className="flex gap-2">
-                          <Button
-                            size="sm"
-                            color="primary"
-                            onClick={() => handleEditComment(comment.id)}
-                          >
-                            Save
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="flat"
-                            onClick={cancelEditing}
-                          >
-                            Cancel
-                          </Button>
-                        </div>
+        {/* Comments Section */}
+        <Card className="w-full mt-6">
+          <CardHeader className="flex gap-3">
+            <MessageCircle size={24} />
+            <h2 className="text-xl font-bold">Comments ({comments.length})</h2>
+          </CardHeader>
+
+          <CardBody className="space-y-6">
+            {/* New Comment Form */}
+            {isAuthenticated ? (
+              <div className="flex gap-3">
+                <Avatar name={currentUserId ? "You" : undefined} size="sm" />
+                <div className="flex-1 space-y-2">
+                  <label htmlFor="new-comment" className="sr-only">
+                    Write a comment
+                  </label>
+                  <Textarea
+                    id="new-comment"
+                    aria-label="Write a comment"
+                    placeholder="Write a comment..."
+                    value={newComment}
+                    onChange={(e) => setNewComment(e.target.value)}
+                    minRows={2}
+                  />
+                  <div className="flex justify-end">
+                    <Button
+                      color="primary"
+                      size="sm"
+                      startContent={<Send size={16} />}
+                      onClick={handleSubmitComment}
+                      isLoading={isSubmittingComment}
+                      isDisabled={!newComment.trim()}
+                    >
+                      Post Comment
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="text-center py-4 text-default-500">
+                <Link to="/login" className="text-primary hover:underline">
+                  Log in
+                </Link>{" "}
+                to leave a comment
+              </div>
+            )}
+
+            <Divider />
+
+            {/* Comments List */}
+            {commentsLoading ? (
+              <div className="space-y-4">
+                {[...Array(3)].map((_, i) => (
+                  <div key={i} className="animate-pulse flex gap-3">
+                    <div className="w-8 h-8 bg-default-200 rounded-full"></div>
+                    <div className="flex-1 space-y-2">
+                      <div className="h-4 bg-default-200 rounded w-1/4"></div>
+                      <div className="h-4 bg-default-200 rounded w-full"></div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : comments.length === 0 ? (
+              <div className="text-center py-8 text-default-500">
+                No comments yet. Be the first to comment!
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {comments.map((comment) => (
+                  <div key={comment.id} className="flex gap-3">
+                    <Avatar name={comment.author.name} size="sm" />
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold">
+                          {comment.author.name}
+                        </span>
+                        <span className="text-small text-default-400">
+                          {formatDate(comment.createdAt)}
+                        </span>
                       </div>
-                    ) : (
-                      <>
-                        <p className="mt-1 text-default-700">
-                          {comment.content}
-                        </p>
-                        {isAuthenticated &&
-                          (currentUserId === comment.author.id ||
-                            userRole === "ADMIN") && (
-                            <div className="flex gap-2 mt-2">
-                              {currentUserId === comment.author.id && (
+
+                      {editingCommentId === comment.id ? (
+                        <div className="mt-2 space-y-2">
+                          <label
+                            htmlFor={`edit-comment-${comment.id}`}
+                            className="sr-only"
+                          >
+                            Edit your comment
+                          </label>
+                          <Textarea
+                            id={`edit-comment-${comment.id}`}
+                            aria-label="Edit your comment"
+                            value={editingContent}
+                            onChange={(e) => setEditingContent(e.target.value)}
+                            minRows={2}
+                          />
+                          <div className="flex gap-2">
+                            <Button
+                              size="sm"
+                              color="primary"
+                              onClick={() => handleEditComment(comment.id)}
+                            >
+                              Save
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="flat"
+                              onClick={cancelEditing}
+                            >
+                              Cancel
+                            </Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                          <p className="mt-1 text-default-700">
+                            {comment.content}
+                          </p>
+                          {isAuthenticated &&
+                            (currentUserId === comment.author.id ||
+                              userRole === "ADMIN") && (
+                              <div className="flex gap-2 mt-2">
+                                {currentUserId === comment.author.id && (
+                                  <Button
+                                    size="sm"
+                                    variant="light"
+                                    startContent={<Edit size={14} />}
+                                    onClick={() => startEditingComment(comment)}
+                                  >
+                                    Edit
+                                  </Button>
+                                )}
                                 <Button
                                   size="sm"
                                   variant="light"
-                                  startContent={<Edit size={14} />}
-                                  onClick={() => startEditingComment(comment)}
+                                  color="danger"
+                                  startContent={<Trash size={14} />}
+                                  onClick={() =>
+                                    handleDeleteComment(comment.id)
+                                  }
                                 >
-                                  Edit
+                                  Delete
                                 </Button>
-                              )}
-                              <Button
-                                size="sm"
-                                variant="light"
-                                color="danger"
-                                startContent={<Trash size={14} />}
-                                onClick={() => handleDeleteComment(comment.id)}
-                              >
-                                Delete
-                              </Button>
-                            </div>
-                          )}
-                      </>
-                    )}
+                              </div>
+                            )}
+                        </>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </CardBody>
-      </Card>
+                ))}
+              </div>
+            )}
+          </CardBody>
+        </Card>
       </div>
     </>
   );

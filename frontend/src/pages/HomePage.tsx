@@ -12,7 +12,7 @@ const HomePage: React.FC = () => {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [selectedCategory, setSelectedCategory] = useState<string | undefined>(
-    undefined
+    undefined,
   );
   const [selectedTag, setSelectedTag] = useState<string | undefined>(undefined);
 
@@ -68,9 +68,12 @@ const HomePage: React.FC = () => {
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 p-8 mb-6">
         <div className="absolute inset-0 bg-black/10" />
         <div className="relative z-10">
-          <h1 className="text-4xl font-bold text-white mb-3">Welcome to the Blog</h1>
+          <h1 className="text-4xl font-bold text-white mb-3">
+            Welcome to the Blog
+          </h1>
           <p className="text-white/90 text-lg max-w-2xl">
-            Discover stories, insights, and ideas from writers on any topic that matters to you.
+            Discover stories, insights, and ideas from writers on any topic that
+            matters to you.
           </p>
         </div>
         <div className="absolute -right-10 -bottom-10 w-40 h-40 bg-white/10 rounded-full blur-3xl" />

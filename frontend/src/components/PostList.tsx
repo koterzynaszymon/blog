@@ -65,11 +65,16 @@ const PostList: React.FC<PostListProps> = ({
 
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center py-12 text-center" role="alert">
+      <div
+        className="flex flex-col items-center justify-center py-12 text-center"
+        role="alert"
+      >
         <div className="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center mb-4">
           <span className="text-2xl">⚠️</span>
         </div>
-        <h3 className="text-xl font-semibold text-red-700 mb-2">Something went wrong</h3>
+        <h3 className="text-xl font-semibold text-red-700 mb-2">
+          Something went wrong
+        </h3>
         <p className="text-red-600 max-w-md">{error}</p>
       </div>
     );
@@ -112,9 +117,12 @@ const PostList: React.FC<PostListProps> = ({
           <div className="w-16 h-16 rounded-full bg-default-100 flex items-center justify-center mb-4">
             <Calendar size={32} className="text-default-400" />
           </div>
-          <h3 className="text-xl font-semibold text-default-700 mb-2">No posts found</h3>
+          <h3 className="text-xl font-semibold text-default-700 mb-2">
+            No posts found
+          </h3>
           <p className="text-default-500 max-w-md">
-            There are no posts matching your current filters. Try selecting a different category or tag.
+            There are no posts matching your current filters. Try selecting a
+            different category or tag.
           </p>
         </div>
       ) : (

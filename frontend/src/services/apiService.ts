@@ -149,7 +149,7 @@ class ApiService {
       },
       (error: AxiosError) => {
         return Promise.reject(error);
-      }
+      },
     );
 
     // Add response interceptor for error handling
@@ -157,14 +157,14 @@ class ApiService {
       (response: AxiosResponse) => response,
       (error: AxiosError) => {
         // Don't redirect to login for auth endpoints (login/register) - let them handle their own errors
-        const isAuthEndpoint = error.config?.url?.includes('/auth/');
-        
+        const isAuthEndpoint = error.config?.url?.includes("/auth/");
+
         if (error.response?.status === 401 && !isAuthEndpoint) {
           localStorage.removeItem("token");
           window.location.href = "/login";
         }
         return Promise.reject(this.handleError(error));
-      }
+      },
     );
   }
 
@@ -189,7 +189,7 @@ class ApiService {
   public async login(credentials: LoginRequest): Promise<AuthResponse> {
     const response: AxiosResponse<AuthResponse> = await this.api.post(
       "/auth/login",
-      credentials
+      credentials,
     );
     localStorage.setItem("token", response.data.token);
     return response.data;
@@ -198,7 +198,7 @@ class ApiService {
   public async register(data: RegisterRequest): Promise<AuthResponse> {
     const response: AxiosResponse<AuthResponse> = await this.api.post(
       "/auth/register",
-      data
+      data,
     );
     localStorage.setItem("token", response.data.token);
     return response.data;
@@ -236,7 +236,7 @@ class ApiService {
 
   public async updateUser(
     id: string,
-    data: { name: string }
+    data: { name: string },
   ): Promise<UserDto> {
     const response = await this.api.put(`/users/${id}`, data);
     return response.data;
@@ -272,7 +272,7 @@ class ApiService {
   public async updatePost(id: string, post: UpdatePostRequest): Promise<Post> {
     const response: AxiosResponse<Post> = await this.api.put(
       `/posts/${id}`,
-      post
+      post,
     );
     return response.data;
   }
@@ -288,23 +288,22 @@ class ApiService {
   }): Promise<Post[]> {
     const response: AxiosResponse<Post[]> = await this.api.get(
       "/posts/drafts",
-      { params }
+      { params },
     );
     return response.data;
   }
 
   // Categories endpoints
   public async getCategories(): Promise<Category[]> {
-    const response: AxiosResponse<Category[]> = await this.api.get(
-      "/categories"
-    );
+    const response: AxiosResponse<Category[]> =
+      await this.api.get("/categories");
     return response.data;
   }
 
   public async createCategory(name: string): Promise<Category> {
     const response: AxiosResponse<Category> = await this.api.post(
       "/categories",
-      { name }
+      { name },
     );
     return response.data;
   }
@@ -312,7 +311,7 @@ class ApiService {
   public async updateCategory(id: string, name: string): Promise<Category> {
     const response: AxiosResponse<Category> = await this.api.put(
       `/categories/${id}`,
-      { id, name }
+      { id, name },
     );
     return response.data;
   }
@@ -349,18 +348,18 @@ class ApiService {
   // Comments endpoints
   public async getComments(postId: string): Promise<Comment[]> {
     const response: AxiosResponse<Comment[]> = await this.api.get(
-      `/posts/${postId}/comments`
+      `/posts/${postId}/comments`,
     );
     return response.data;
   }
 
   public async createComment(
     postId: string,
-    content: string
+    content: string,
   ): Promise<Comment> {
     const response: AxiosResponse<Comment> = await this.api.post(
       `/posts/${postId}/comments`,
-      { content }
+      { content },
     );
     return response.data;
   }
@@ -368,11 +367,11 @@ class ApiService {
   public async updateComment(
     postId: string,
     commentId: string,
-    content: string
+    content: string,
   ): Promise<Comment> {
     const response: AxiosResponse<Comment> = await this.api.put(
       `/posts/${postId}/comments/${commentId}`,
-      { content }
+      { content },
     );
     return response.data;
   }
@@ -397,35 +396,33 @@ class ApiService {
 
   public async getUserProfile(userId: string): Promise<UserProfile> {
     const response: AxiosResponse<UserProfile> = await this.api.get(
-      `/follows/user-profile/${userId}`
+      `/follows/user-profile/${userId}`,
     );
     return response.data;
   }
 
   public async getMyFollowing(): Promise<UserDto[]> {
-    const response: AxiosResponse<UserDto[]> = await this.api.get(
-      "/follows/following"
-    );
+    const response: AxiosResponse<UserDto[]> =
+      await this.api.get("/follows/following");
     return response.data;
   }
 
   public async getMyFollowers(): Promise<UserDto[]> {
-    const response: AxiosResponse<UserDto[]> = await this.api.get(
-      "/follows/followers"
-    );
+    const response: AxiosResponse<UserDto[]> =
+      await this.api.get("/follows/followers");
     return response.data;
   }
 
   public async getUserFollowing(userId: string): Promise<UserDto[]> {
     const response: AxiosResponse<UserDto[]> = await this.api.get(
-      `/follows/${userId}/following`
+      `/follows/${userId}/following`,
     );
     return response.data;
   }
 
   public async getUserFollowers(userId: string): Promise<UserDto[]> {
     const response: AxiosResponse<UserDto[]> = await this.api.get(
-      `/follows/${userId}/followers`
+      `/follows/${userId}/followers`,
     );
     return response.data;
   }
@@ -433,21 +430,21 @@ class ApiService {
   // Like endpoints
   public async getLikeStatus(postId: string): Promise<LikeStatus> {
     const response: AxiosResponse<LikeStatus> = await this.api.get(
-      `/posts/${postId}/likes`
+      `/posts/${postId}/likes`,
     );
     return response.data;
   }
 
   public async likePost(postId: string): Promise<LikeStatus> {
     const response: AxiosResponse<LikeStatus> = await this.api.post(
-      `/posts/${postId}/likes`
+      `/posts/${postId}/likes`,
     );
     return response.data;
   }
 
   public async unlikePost(postId: string): Promise<LikeStatus> {
     const response: AxiosResponse<LikeStatus> = await this.api.delete(
-      `/posts/${postId}/likes`
+      `/posts/${postId}/likes`,
     );
     return response.data;
   }
