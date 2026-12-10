@@ -1,7 +1,7 @@
 # Blog Platform
 
 A full-stack blog application: a **Spring Boot REST API** with JWT authentication and a **React** single-page frontend.
-Users can write posts (drafts and published), organise them with categories and tags, comment, like, and follow other authors. Admins manage categories, tags and users.
+Users can write posts (drafts and published), organise them with categories and tags, comment, like, and follow other authors. Admins manage categories, tags and users. (Project for university)
 
 ![Home page](docs/screenshot-home.png)
 
