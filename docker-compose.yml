@@ -2,14 +2,15 @@ services:
   db:
     image: postgres:latest
     ports:
-      - "5433:5432"
+      - "127.0.0.1:5433:5432"
     restart: always
     environment:
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      # Value comes from the (git-ignored) .env file - see .env.example
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (copy .env.example)}
 
-    #Interfejs bazy danych
+  # Database UI (http://localhost:8888)
   adminer:
     image: adminer:latest
     restart: always
     ports:
-      - 8888:8080
+      - "127.0.0.1:8888:8080"
